@@ -393,7 +393,7 @@ function desenharAgora(){
     a.append(el('div','Cantando agora'),el('strong',e.atual.nome),el('div',e.atual.titulo));
     if(!cel){
       const f=el('iframe');
-      f.allow='autoplay; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+      f.allow='autoplay; fullscreen';f.referrerPolicy='strict-origin-when-cross-origin';
       f.src='https://www.youtube.com/embed/'+encodeURIComponent(e.atual.video)+'?autoplay=1';
       a.append(f,el('button','Abrir no YouTube',()=>window.open('https://www.youtube.com/watch?v='+encodeURIComponent(e.atual.video))));
     }
