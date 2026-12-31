@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karaokê da família</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Monoton&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;min-height:100vh;background:linear-gradient(#05013a,#1b0a7a 55%,#7a138f) fixed;color:#fff;font:400 18px/1.45 Fredoka,system-ui,sans-serif}
+h1{font:400 clamp(2rem,6vw,4rem)/1.2 Monoton,Fredoka,cursive;text-align:center;margin:0 0 12px;text-shadow:0 0 8px #ff2bd6,0 0 24px #ff2bd6;overflow-wrap:anywhere}
+h2,strong{color:#ffe600;font-weight:600}
+h2{font-size:1.35rem;margin:0 0 6px}
+#tela{display:flex;flex-wrap:wrap;gap:16px;max-width:1500px;margin:auto}
+#palco{flex:3 1 560px;min-width:0}
+#lado{flex:1 1 320px;min-width:0}
+.cel #tela{display:block;max-width:520px}
+.cel .tv,body:not(.cel) .so-cel{display:none!important}
+.quadro{background:#0a1db5;border:6px ridge #c9d4e8;border-radius:8px;box-shadow:0 0 24px #19e3ff;padding:14px;margin-bottom:16px}
+strong{font-size:1.5rem;display:block;overflow-wrap:anywhere}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:4px;display:block;margin:8px 0}
+input,button{font:inherit;padding:10px 14px;border-radius:8px}
+input{width:100%;margin-bottom:8px;border:3px solid #19e3ff;background:#fff;color:#111}
+button{background:linear-gradient(#fff59a,#ffc400 50%,#ff8a00);color:#204;border:3px outset #ffe27a;font-weight:600;cursor:pointer;margin:3px;text-shadow:none;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+button.icone{padding:6px 9px;margin:0;font-size:1rem;line-height:1.1;min-width:38px;min-height:38px}
+ol,ul{padding:0;list-style-position:inside;margin:0}
+li{border-bottom:2px dashed #ff2bd6;padding:6px 0;overflow-wrap:anywhere}
+#qr{background:#fff;padding:6px;width:max-content;margin:auto}
+#link{font-size:.75rem;text-align:center;margin:4px 0}
+#media{font-size:clamp(3rem,10vw,7rem);color:#ffe600;text-align:center}
+.votar{border-color:#ffe600;animation:pisca 1s infinite alternate}
+@keyframes pisca{to{box-shadow:0 0 40px #ff2bd6}}
+.grande{font-size:clamp(2rem,6vw,4.5rem);text-align:center}
+#fim{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;background:linear-gradient(135deg,#ff2bd6,#7a138f 50%,#19a9e6);overflow:hidden}
+#fim[hidden]{display:none}
+#vencedor{font-size:clamp(2.2rem,8vw,6rem);color:#fff;text-shadow:4px 4px 0 #204;margin:0;position:relative}
+#detalhe{font-size:1.4rem;position:relative}
+#voltar{position:relative}
+#estrelas span{position:absolute;animation:brilha 1.2s infinite alternate}
+@keyframes brilha{from{transform:scale(.5) rotate(0);opacity:.4}to{transform:scale(1.4) rotate(30deg);opacity:1}}
+#topo{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
+.mini{font-size:.8rem;padding:4px 10px;opacity:.75}
+#status{font-size:.8rem;opacity:.75}
+#souDono{text-align:right}
+#souDono summary{list-style:none;cursor:pointer;opacity:.6;font-size:.85rem}
+#souDono .quadro{margin:8px 0 0;max-width:280px;text-align:left}
+.notas{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.notas button{font-size:1.6rem;padding:16px 0;margin:0}
+.notas button.escolhida{background:#fff;outline:4px solid #ff2bd6}
+.dica{font-size:.8rem;opacity:.85;margin:0 0 10px}
+#fila{list-style:none}
+#fila .item{display:flex;align-items:center;gap:8px;border-bottom:2px dashed #ff2bd6;padding:8px 0;transition:transform .15s}
+#fila.sem-anim .item{transition:none}
+#fila .item.arrastando{position:relative;z-index:5;transition:none;background:#0a1db5;border-radius:6px;box-shadow:0 6px 18px #000a}
+#fila .item .pos{flex:0 0 auto;min-width:1.4em;text-align:right;color:#ffe600;font-weight:600}
+#fila .item .info{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+#fila .item .info span{font-size:.85rem;opacity:.85}
+#fila .item .acoes{display:flex;gap:4px;flex:0 0 auto}
+#fila .vazio{opacity:.75;border-bottom:none;padding:10px 0}
+.handle{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.arrastando .handle{cursor:grabbing}
+.cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.cab h2{margin:0}
+#res li{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#res img{width:80px;border-radius:4px}
+#res li span{flex:1;min-width:140px}
+.apresentar{height:100vh;overflow:hidden;padding:6px 12px}
+.apresentar h1{font-size:2.2rem;margin:0 0 6px}
+.apresentar h2{font-size:1.1rem}
+.apresentar .quadro{padding:8px 12px;margin-bottom:10px}
+.apresentar #tela{flex-wrap:nowrap;max-width:none}
+.apresentar #palco,.apresentar #lado{max-height:calc(100vh - 115px);overflow:auto}
+.apresentar #palco{flex:3}
+.apresentar #lado{flex:1}
+.apresentar iframe{aspect-ratio:auto;height:calc(100vh - 290px);min-height:200px}
+.apresentar .grande{font-size:2.6rem}
+.apresentar #media{font-size:4.5rem}
+.apresentar .prep{display:none}
+.apresentar .icone{padding:4px 7px;font-size:.9rem;min-width:32px;min-height:32px}
+.apresentar #add.overlay{display:block;position:fixed;z-index:15;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:86vh;overflow:auto;box-shadow:0 0 60px #ff2bd6}
+</style>
+</head>
+<body>
+<div id="topo">
+  <span id="status" class="tv"></span>
+  <button id="fimBtn" class="mini" hidden>🏁 Encerrar cantoria</button>
+  <button id="apresentar" class="tv mini">📺 Modo apresentar</button>
+  <details id="souDono" class="so-cel"><summary>👑 Dono da sala</summary>
+    <div class="quadro">
+      <div id="pedirPin"><input id="pin" inputmode="numeric" placeholder="Senha do dono da sala"><button id="entrarDono">Entrar</button></div>
+      <button id="sairDono" hidden>Deixar de ser o dono</button>
+    </div>
+  </details>
+</div>
+<div id="fim" hidden><div id="estrelas"></div><h2 id="vencedor"></h2><p id="detalhe"></p><button id="voltar" class="mini">Voltar</button></div>
+<h1>Karaokê da família</h1>
+<div id="tela">
+  <div id="palco">
+    <section id="agora" class="quadro"></section>
+    <section id="nota" class="quadro" hidden></section>
+    <section id="add" class="quadro prep">
+      <input id="nome" placeholder="Quem vai cantar?" maxlength="30">
+      <input id="musica" placeholder="Nome da música, artista ou link do YouTube" maxlength="300">
+      <button id="buscar">Pesquisar</button>
+      <p id="aviso" role="status"></p>
+      <ul id="res"></ul>
+    </section>
+  </div>
+  <div id="lado">
+    <details id="nomear" class="quadro prep" hidden><summary>✏️ Mudar o nome do karaokê</summary>
+      <input id="titulo" placeholder="Ex.: Karaokê da Amandinha" maxlength="40"><button id="trocarNome">Mudar</button></details>
+    <section class="quadro">
+      <div class="cab"><h2>Fila</h2><button id="addToggle" class="icone tv" type="button" title="Adicionar música" aria-label="Adicionar música">➕</button></div>
+      <ol id="fila"></ol>
+    </section>
+    <section class="quadro tv"><h2>Entre pelo celular</h2><div id="qr"></div><p id="link">Salve os ajustes abaixo para aparecer o QR code.</p></section>
+    <section class="quadro"><h2>Placar da noite</h2><ol id="placar"></ol></section>
+    <details id="cfg" class="quadro tv prep"><summary>Ajustes</summary>
+      <input id="chave" type="password" placeholder="Chave do YouTube (opcional, para buscar por nome)" autocomplete="off">
+      <input id="banco" placeholder="Endereço do banco Firebase (https://...)">
+      <p class="dica">A chave fica só neste computador. Sem ela, dá para adicionar colando o link do vídeo do YouTube.</p>
+      <p>👑 Senha do dono da sala: <span id="senha"></span></p>
+      <button id="salvar">Salvar</button><button id="zerar">Zerar fila e placar</button><button id="liberar">Liberar o dono da sala</button>
+    </details>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const ler=(k,p)=>{try{return JSON.parse(localStorage.getItem(k))??p}catch(e){return p}};
+const gravar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const novoId=()=>Math.random().toString(36).slice(2,12);
+const el=(tag,texto,clique)=>{const e=document.createElement(tag);if(texto!=null)e.textContent=texto;if(clique)e.onclick=clique;return e};
+const par=new URLSearchParams(location.hash.slice(1));
+const cel=par.has('sala');
+document.body.classList.toggle('cel',cel);
+const eu=ler('k-eu',novoId());gravar('k-eu',eu);
+const BANCO_PADRAO='https://karaoke-familia-gs-default-rtdb.firebaseio.com';
+const sala=cel?par.get('sala'):ler('k-sala',novoId()+novoId());
+if(!cel)gravar('k-sala',sala);
+const banco=((cel?par.get('db'):ler('k-banco',''))||BANCO_PADRAO).replace(/\/+$/,'');
+let chave=cel?'':ler('k-chave','');
+const pin=cel?'':ler('k-pin',String(1000+Math.floor(Math.random()*9000)));
+if(!cel)gravar('k-pin',pin);
+
+let rtdb=null;
+try{firebase.initializeApp({databaseURL:banco});rtdb=firebase.database()}catch(e){console.error(e)}
+const base='salas/'+sala;
+const ref=p=>rtdb.ref(base+'/'+p);
+const aviso=t=>{$('aviso').textContent=t||''};
+
+const norm=e=>({
+  titulo:typeof e?.titulo==='string'?e.titulo:'',
+  chefe:e?.chefe||'',
+  atual:e?.atual||null,
+  voto:e?.voto||null,
+  ultimo:e?.ultimo||null,
+  fim:e?.fim||null,
+  fila:Array.isArray(e?.fila)?e.fila:[],
+  placar:Array.isArray(e?.placar)?e.placar:[]
+});
+let estado=norm(null),conectado=false,naSala=0;
+const podeEm=s=>!cel||s.chefe===eu;
+const dono=()=>!cel||estado.chefe===eu;
+
+// Toda mudança na sala passa por aqui: uma transação no nó "estado", que é a fonte da verdade.
+// fn devolve false para abortar sem alterar nada.
+async function mutar(fn){
+  if(!rtdb)return null;
+  try{
+    return await ref('estado').transaction(e=>{const s=norm(e);if(fn(s)===false)return;return s});
+  }catch(err){aviso('Não deu certo: '+err.message);return null}
+}
+
+function comecar(){return mutar(s=>{if(!podeEm(s)||s.atual||s.voto||!s.fila.length)return false;s.atual=s.fila.shift();s.ultimo=null})}
+function terminar(){return mutar(s=>{if(!podeEm(s)||!s.atual||s.voto)return false;s.voto={rodada:novoId(),nome:s.atual.nome};s.atual=null})}
+let encerrando=false;
+async function encerrar(){
+  const v=estado.voto;if(!v||encerrando||!rtdb)return;
+  encerrando=true;
+  try{
+    const snap=await ref('votos/'+v.rodada).once('value');
+    const notas=Object.values(snap.val()||{}).filter(n=>typeof n==='number'&&n>=0&&n<=10);
+    const media=notas.length?+(notas.reduce((a,b)=>a+b,0)/notas.length).toFixed(1):null;
+    let r={nome:v.nome,media,emoji:'🦗',frase:'Ninguém votou. Silêncio total.'};
+    if(media!==null){
+      const f=faixas.find(x=>media<x[0]);
+      r.emoji=f[1];r.frase=f[2][Math.floor(Math.random()*f[2].length)];
+    }
+    const res=await mutar(s=>{
+      if(!podeEm(s)||!s.voto||s.voto.rodada!==v.rodada)return false;
+      if(media!==null){s.placar.push({nome:v.nome,media});s.placar.sort((a,b)=>b.media-a.media)}
+      s.ultimo=r;s.voto=null;
+    });
+    if(res&&res.committed)await ref('votos/'+v.rodada).remove();
+  }catch(e){aviso('Não consegui ler as notas: '+e.message)}
+  encerrando=false;
+}
+async function cantoria(){
+  if(estado.voto){aviso('Mostre o resultado da votação antes de encerrar.');return}
+  if(!estado.placar.length){aviso('Ainda não há notas no placar.');return}
+  await mutar(s=>{
+    if(!podeEm(s)||s.voto||!s.placar.length)return false;
+    const media=s.placar[0].media;
+    s.fim={nomes:[...new Set(s.placar.filter(p=>p.media===media).map(p=>p.nome))].join(' e '),media};
+    s.atual=null;s.ultimo=null;
+  });
+}
+function voltar(){return mutar(s=>{if(!podeEm(s)||!s.fim)return false;s.fim=null})}
+const acoes={comecar,terminar,encerrar,cantoria,voltar};
+function renomear(t){const titulo=String(t||'').trim().slice(0,40)||'Karaokê da família';return mutar(s=>{if(!podeEm(s))return false;s.titulo=titulo})}
+function tirar(id){return mutar(s=>{const i=s.fila.findIndex(x=>x.id===id);if(i<0)return false;if(!podeEm(s)&&s.fila[i].dono!==eu)return false;s.fila.splice(i,1)})}
+function mover(id,d){return mutar(s=>{
+  const i=s.fila.findIndex(x=>x.id===id);if(i<0)return false;
+  if(!podeEm(s)&&s.fila[i].dono!==eu)return false;
+  d=Math.max(0,Math.min(s.fila.length-1,d));if(d===i)return false;
+  const [x]=s.fila.splice(i,1);s.fila.splice(d,0,x);
+})}
+function sairDono(){return mutar(s=>{if(s.chefe!==eu)return false;s.chefe=''})}
+function liberar(){return mutar(s=>{if(!s.chefe)return false;s.chefe=''})}
+function zerar(){return mutar(s=>{s.fila=[];s.atual=null;s.voto=null;s.ultimo=null;s.placar=[];s.fim=null})}
+
+// ---------- Busca no YouTube ----------
+const idYT=t=>(String(t).match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/)||[])[1];
+const eKaraoke=v=>/karaok|videok|karafun|sing king/i.test(v.snippet.title+' '+v.snippet.channelTitle);
+async function youtube(q){
+  if(!chave)throw new Error('a TV está sem a chave do YouTube (Ajustes).');
+  const r=await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=25&q='+encodeURIComponent(q+' karaoke')+'&key='+encodeURIComponent(chave));
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error?.message||'erro '+r.status);
+  return d.items.filter(eKaraoke).slice(0,8).map(v=>({id:v.id.videoId,titulo:new DOMParser().parseFromString(v.snippet.title,'text/html').documentElement.textContent}));
+}
+async function tituloLink(id){
+  try{
+    const r=await fetch('https://noembed.com/embed?url='+encodeURIComponent('https://www.youtube.com/watch?v='+id),{signal:AbortSignal.timeout?AbortSignal.timeout(7000):undefined});
+    const d=await r.json();
+    if(d&&d.title)return String(d.title).slice(0,200);
+  }catch(e){}
+  return 'Vídeo do YouTube';
+}
+function mostrar(lista){
+  aviso(lista.length?'':'Nenhum vídeo de karaokê encontrado. Tente outro nome.');
+  const ul=$('res');ul.textContent='';
+  lista.forEach(v=>{
+    const li=el('li'),img=el('img');
+    img.src='https://i.ytimg.com/vi/'+v.id+'/default.jpg';img.alt='';img.loading='lazy';
+    li.append(img,el('span',v.titulo),el('button','Colocar na fila',()=>pedir(v)));
+    ul.append(li);
+  });
+}
+async function pedir(v){
+  const nome=$('nome').value.trim();
+  if(!nome){aviso('Escreva quem vai cantar.');$('nome').focus();return}
+  gravar('k-nome',nome);
+  const p={id:novoId(),dono:eu,nome,video:v.id,titulo:v.titulo};
+  const res=await mutar(s=>{s.fila.push(p)});
+  if(!res||!res.committed)return;
+  $('res').textContent='';$('musica').value='';aviso(nome+' entrou na fila. 🎉');
+}
+let buscaResp=null,buscaId='',buscaTimer=0;
+function cancelarBusca(){
+  if(buscaResp){buscaResp.off();buscaResp.remove();buscaResp=null}
+  if(buscaId&&rtdb){ref('buscas/'+buscaId).remove();buscaId=''}
+  clearTimeout(buscaTimer);
+}
+async function pesquisar(){
+  cancelarBusca();
+  const q=$('musica').value.trim();
+  if(!q){$('musica').focus();return}
+  $('res').textContent='';
+  const link=idYT(q);
+  if(link){
+    if(!$('nome').value.trim()){aviso('Escreva quem vai cantar.');$('nome').focus();return}
+    aviso('Procurando o vídeo...');
+    const titulo=await tituloLink(link);
+    await pedir({id:link,titulo});
+    return;
+  }
+  aviso('Pesquisando...');
+  if(!cel){
+    try{mostrar(await youtube(q))}catch(e){aviso('A busca falhou: '+e.message)}
+    return;
+  }
+  if(!rtdb){aviso('Sem banco configurado.');return}
+  const id=novoId();
+  buscaId=id;
+  buscaResp=ref('respostas/'+id);
+  buscaResp.on('value',snap=>{
+    const r=snap.val();if(!r)return;
+    cancelarBusca();
+    if(r.erro)aviso(r.erro);else mostrar(r.itens||[]);
+  });
+  buscaTimer=setTimeout(()=>{if(buscaResp){cancelarBusca();aviso('A TV não respondeu. Confira se o site está aberto no computador da TV.')}},12000);
+  try{await ref('buscas/'+id).set({q})}catch(e){cancelarBusca();aviso('Não deu certo: '+e.message)}
+}
+// Na TV: atende os pedidos de busca vindos dos celulares (a chave fica só na TV).
+function atenderBuscas(){
+  ref('buscas').on('child_added',async snap=>{
+    const q=snap.val()?.q,id=snap.key;
+    let r;
+    if(!q)r={erro:'Pedido inválido.'};
+    else if(!chave)r={erro:'A TV está sem a chave do YouTube. Para buscar por nome, cole a chave em Ajustes na TV — ou cole aqui o link do vídeo.'};
+    else try{r={itens:await youtube(q)}}catch(e){r={erro:'A busca falhou: '+e.message}}
+    try{await ref('respostas/'+id).set(r)}catch(e){}
+    snap.ref.remove();
+  });
+}
+// Na TV: confere a senha do dono da sala pedida pelo celular.
+function atenderDonos(){
+  ref('pedidosDono').on('child_added',async snap=>{
+    const p=snap.val()||{};
+    if(p.de&&p.n){
+      let msg='Senha errada.';
+      if(p.pin===pin){
+        let livre=false;
+        try{
+          const res=await ref('estado').transaction(e=>{
+            const s=norm(e);
+            if(!s.chefe||s.chefe===p.de){s.chefe=p.de;return s}
+            return;
+          });
+          livre=!!(res&&res.committed);
+        }catch(e){msg='Não deu certo: '+e.message}
+        if(msg==='Senha errada.')msg=livre?'Agora você é o dono da sala.':'A sala já tem um dono. Peça para ele sair primeiro.';
+      }
+      try{await ref('respostasDono/'+p.de).set({n:p.n,msg})}catch(e){}
+    }
+    snap.ref.remove();
+  });
+}
+
+// ---------- Notas ----------
+const faixas=[
+  [3,'🚨',['Para estar ruim ainda precisa melhorar!','O vizinho já está fazendo as malas.','Que música linda! 🥹 Deixe o cantor original cantar.']],
+  [5,'😂',['Desafinou com vontade!','A música não merecia isso.','O chuveiro te quer de volta.']],
+  [6.5,'😅',['Dá pro gasto...','Cantou? Cantou. Bem? Aí já é outra história.','Nossa! Como você é criativa...']],
+  [8.5,'👏',['Mandou bem!','Já pode cantar no churrasco.','Quem ensaiou escondido?']],
+  [11,'🏆',['LENDA DO KARAOKÊ!','Grava um disco, pelo amor de Deus!','A família não merece tanto talento.']]];
+
+// ---------- Votos ao vivo ----------
+let votosRef=null,votos={},rodadaAtual=null;
+function acompanharVotos(rodada){
+  if(rodadaAtual===(rodada||null))return;
+  rodadaAtual=rodada||null;votos={};
+  if(votosRef){votosRef.off();votosRef=null}
+  if(!rodadaAtual||!rtdb)return;
+  votosRef=ref('votos/'+rodadaAtual);
+  votosRef.on('value',s=>{votos=s.val()||{};mostrarVotos()});
+}
+function mostrarVotos(){
+  const n=Object.keys(votos).length,meu=Number(votos[eu])||0;
+  const c=$('cont');if(c)c.textContent='🙋 Votos recebidos: '+n;
+  const ok=$('voteOk');if(ok)ok.textContent=meu?'✅ Sua nota: '+meu+' (toque em outra para trocar)':'Toque na sua nota: 1 é péssimo, 10 é show!';
+  document.querySelectorAll('#notas button').forEach(b=>b.classList.toggle('escolhida',Number(b.textContent)===meu));
+}
+function votar(n){
+  const v=estado.voto;if(!v||!rtdb)return;
+  ref('votos/'+v.rodada+'/'+eu).set(n).catch(e=>{const ok=$('voteOk');if(ok)ok.textContent='Não foi: '+e.message});
+}
+
+// ---------- Desenho ----------
+let marcaAgora='';
+function desenharAgora(){
+  const e=estado;
+  const proximo=!e.atual&&!e.voto?(e.fila[0]||null):null;
+  const marca=JSON.stringify([e.atual,e.voto,proximo,dono()]);
+  if(marca===marcaAgora)return;
+  marcaAgora=marca;
+  const a=$('agora');a.textContent='';
+  a.className='quadro'+(e.voto?' votar':'');
+  if(e.voto){
+    if(cel){
+      a.append(el('div','🗳️ VOTE AGORA!'),el('strong','O que você achou de '+e.voto.nome+'?'));
+      const cont=el('p');cont.id='cont';
+      const grade=el('div');grade.className='notas';grade.id='notas';
+      for(let n=1;n<=10;n++)grade.append(el('button',String(n),()=>votar(n)));
+      const ok=el('p');ok.id='voteOk';
+      a.append(cont,grade,ok);
+      mostrarVotos();
+    }else{
+      a.append(el('div','🗳️ VOTEM NO CELULAR!'),el('strong','Nota para '+e.voto.nome));
+      const c=el('p','🙋 Votos recebidos: '+Object.keys(votos).length);c.className='grande';c.id='cont';
+      a.append(c);
+    }
+    if(dono())a.append(el('button','🥁 Mostrar o resultado',()=>encerrar()));
+  }else if(e.atual){
+    a.append(el('div','Cantando agora'),el('strong',e.atual.nome),el('div',e.atual.titulo));
+    if(!cel){
+      const f=el('iframe');
+      f.allow='autoplay; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+      f.src='https://www.youtube.com/embed/'+encodeURIComponent(e.atual.video)+'?autoplay=1';
+      a.append(f,el('button','Abrir no YouTube',()=>window.open('https://www.youtube.com/watch?v='+encodeURIComponent(e.atual.video))));
+    }
+    if(dono())a.append(el('button','🎤 Terminou! Abrir votação',()=>terminar()));
+  }else if(e.fila[0]){
+    a.append(el('div','O próximo é'),el('strong',e.fila[0].nome),el('div',e.fila[0].titulo));
+    if(dono())a.append(el('button','▶️ Começar a cantar',()=>comecar()));
+  }else a.append(el('strong','A fila está vazia'),el('div','Escolham a primeira música!'));
+  mostrarVotos();
+}
+function resultado(){
+  const s=$('nota'),r=estado.ultimo;
+  s.hidden=!r;s.textContent='';
+  if(!r)return;
+  const tem=typeof r.media==='number';
+  const m=el('div',r.emoji+(tem?' '+r.media:''));m.id='media';
+  const f=el('div',r.frase);f.className='grande';
+  s.append(el('strong',r.nome),m,f);
+}
+
+// ---------- Fila (reordenar, excluir, adicionar) ----------
+let arrastando=null,filaMarca='';
+function desenharFila(){
+  if(arrastando)return;
+  const e=estado,fila=e.fila;
+  const podeTudo=!cel||e.chefe===eu;
+  const marca=JSON.stringify([fila,podeTudo]);
+  if(marca===filaMarca)return;
+  filaMarca=marca;
+  const ol=$('fila');ol.textContent='';
+  if(!fila.length){const v=el('li','Ninguém na fila ainda. Escolha a primeira música!');v.className='vazio';ol.append(v);return}
+  fila.forEach((p,i)=>{
+    const li=el('li');li.className='item';
+    const gerencia=podeTudo||p.dono===eu;
+    if(gerencia){
+      const h=el('button','⠿');h.type='button';h.className='icone handle';
+      h.title='Arrastar para reordenar';h.setAttribute('aria-label','Arrastar para reordenar: '+p.titulo);
+      h.addEventListener('pointerdown',ev=>iniciarArrasto(ev,p.id));
+      li.append(h);
+    }
+    const pos=el('span',String(i+1));pos.className='pos';
+    const info=el('div');info.className='info';
+    info.append(el('b',p.nome),el('span',p.titulo));
+    li.append(pos,info);
+    if(gerencia){
+      const ac=el('div');ac.className='acoes';
+      const cima=el('button','⬆',()=>mover(p.id,i-1));cima.type='button';cima.className='icone';cima.title='Subir';cima.setAttribute('aria-label','Subir '+p.titulo);cima.disabled=i===0;
+      const baixo=el('button','⬇',()=>mover(p.id,i+1));baixo.type='button';baixo.className='icone';baixo.title='Descer';baixo.setAttribute('aria-label','Descer '+p.titulo);baixo.disabled=i===fila.length-1;
+      const lixo=el('button','🗑',()=>tirar(p.id));lixo.type='button';lixo.className='icone';lixo.title='Excluir';lixo.setAttribute('aria-label','Excluir '+p.titulo);
+      ac.append(cima,baixo,lixo);li.append(ac);
+    }
+    ol.append(li);
+  });
+}
+function iniciarArrasto(ev,id){
+  if(ev.pointerType==='mouse'&&ev.button!==0)return;
+  const ol=$('fila'),alvo=ev.currentTarget,li=alvo.closest('.item');
+  const lis=[...ol.children],ini=lis.indexOf(li),h=li.offsetHeight;
+  if(ini<0||lis.length<2)return;
+  ev.preventDefault();
+  arrastando={id,ini,alvo:ini};
+  li.classList.add('arrastando');
+  try{alvo.setPointerCapture(ev.pointerId)}catch(e){}
+  const mudar=me=>{
+    if(!arrastando)return;
+    const dy=me.clientY-arrastando.startY;
+    li.style.transform='translateY('+dy+'px)';
+    const fim=Math.max(0,Math.min(lis.length-1,Math.round(arrastando.ini+dy/h)));
+    if(fim===arrastando.alvo)return;
+    arrastando.alvo=fim;
+    lis.forEach((row,k)=>{
+      if(row===li)return;
+      let off=0;
+      if(fim>arrastando.ini&&k>arrastando.ini&&k<=fim)off=-h;
+      if(fim<arrastando.ini&&k>=fim&&k<arrastando.ini)off=h;
+      row.style.transform=off?'translateY('+off+'px)':'';
+    });
+  };
+  arrastando.startY=ev.clientY;
+  const soltar=()=>{
+    quitar();
+    if(!arrastando)return;
+    const ini0=arrastando.ini,fim=arrastando.alvo;
+    arrastando=null;
+    li.classList.remove('arrastando');
+    ol.classList.add('sem-anim');
+    lis.forEach(row=>{row.style.transform=''});
+    if(fim!==ini0){
+      ol.insertBefore(li,fim<ini0?lis[fim]:lis[fim].nextSibling);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>ol.classList.remove('sem-anim')));
+      mover(id,fim).then(()=>{if(!arrastando){filaMarca='';desenharFila()}});
+    }else{
+      ol.classList.remove('sem-anim');
+      filaMarca='';desenharFila();
+    }
+  };
+  const cancelar=()=>{
+    quitar();
+    if(!arrastando)return;
+    arrastando=null;
+    li.classList.remove('arrastando');
+    lis.forEach(row=>{row.style.transform=''});
+  };
+  const quitar=()=>{
+    alvo.removeEventListener('pointermove',mudar);
+    alvo.removeEventListener('pointerup',soltar);
+    alvo.removeEventListener('pointercancel',cancelar);
+  };
+  alvo.addEventListener('pointermove',mudar);
+  alvo.addEventListener('pointerup',soltar);
+  alvo.addEventListener('pointercancel',cancelar);
+  alvo.addEventListener('lostpointercapture',cancelar,{once:true});
+}
+
+let marcaPlacar='';
+function desenharPlacar(){
+  const marca=JSON.stringify(estado.placar);
+  if(marca===marcaPlacar)return;
+  marcaPlacar=marca;
+  const ol=$('placar');ol.textContent='';
+  if(!estado.placar.length){ol.append(el('li','Ninguém pontuou ainda.'));return}
+  estado.placar.forEach(p=>ol.append(el('li',p.nome+': '+p.media)));
+}
+function atualizarStatus(){
+  if(!$('status'))return;
+  $('status').textContent=(estado.chefe?'👑 sala com dono':'👑 sem dono')+(naSala?' · 📱 '+naSala+' na sala':'')+(conectado?'':' · 📴 reconectando…');
+}
+function desenhar(){
+  const e=estado;
+  acompanharVotos(e.voto?.rodada||null);
+  desenharAgora();resultado();desenharFila();desenharPlacar();
+  $('fim').hidden=!e.fim;$('voltar').hidden=!dono();$('fimBtn').hidden=!dono();
+  if(e.fim){
+    $('vencedor').textContent='✨ '+e.fim.nomes+', você DIVOU! ✨';
+    $('detalhe').textContent='💅 Serviu tudo com média '+e.fim.media+'. Ícone, sem defeitos! 🌟👑';
+  }
+  const t=e.titulo||'Karaokê da família';
+  const h1=document.querySelector('h1');
+  if(h1.textContent!==t)h1.textContent=document.title=t;
+  $('nomear').hidden=!dono();
+  $('pedirPin').hidden=dono();$('sairDono').hidden=!dono();
+  atualizarStatus();
+}
+
+// ---------- Conexão com o banco ----------
+function ligarEstado(){
+  ref('estado').on('value',s=>{estado=norm(s.val());desenhar()});
+}
+function ligarPresenca(){
+  rtdb.ref('.info/connected').on('value',s=>{
+    conectado=!!s.val();
+    if(conectado&&cel){const p=ref('presentes/'+eu);p.onDisconnect().remove();p.set(1)}
+    atualizarStatus();
+  });
+  ref('presentes').on('value',s=>{naSala=Object.keys(s.val()||{}).length;atualizarStatus()});
+}
+
+// ---------- Interface ----------
+function qr(){
+  if(cel)return;
+  const u=location.origin+location.pathname+'#'+new URLSearchParams({sala,db:banco});
+  $('qr').textContent='';
+  if(window.QRCode)new QRCode($('qr'),{text:u,width:140,height:140});
+  const a=el('a','Ou abra este link');a.href=u;a.style.color='#fff';
+  $('link').textContent='';$('link').append(a);
+}
+$('buscar').onclick=pesquisar;
+$('musica').onkeydown=e=>{if(e.key==='Enter')pesquisar()};
+$('nome').value=ler('k-nome','');
+$('nome').onchange=()=>gravar('k-nome',$('nome').value.trim());
+let confirma=0;
+$('fimBtn').onclick=()=>{
+  if(Date.now()-confirma>4000){confirma=Date.now();$('fimBtn').textContent='Toque de novo para encerrar';setTimeout(()=>$('fimBtn').textContent='🏁 Encerrar cantoria',4000);return}
+  confirma=0;$('fimBtn').textContent='🏁 Encerrar cantoria';cantoria();
+};
+$('voltar').onclick=voltar;
+for(let i=0;i<60;i++){const e=el('span',['⭐','✨','🌟','💖'][i%4]);e.style.cssText='left:'+Math.random()*96+'%;top:'+Math.random()*94+'%;font-size:'+(1+Math.random()*2.5)+'rem;animation-delay:-'+Math.random()*2+'s';$('estrelas').append(e)}
+$('sairDono').onclick=()=>{sairDono();$('pin').value='';$('souDono').open=false;aviso('Você deixou de ser o dono.')};
+$('liberar').onclick=()=>{liberar();aviso('Dono liberado.')};
+$('trocarNome').onclick=()=>{const t=$('titulo').value.trim();if(!t)return;renomear(t);$('titulo').value='';$('nomear').open=false};
+$('zerar').onclick=()=>{zerar();aviso('Fila e placar zerados.')};
+$('senha').textContent=pin;
+$('apresentar').onclick=()=>{
+  const on=document.body.classList.toggle('apresentar');
+  $('apresentar').textContent=on?'Sair da apresentação':'📺 Modo apresentar';
+  $('cfg').open=false;
+  if(on)document.documentElement.requestFullscreen?.().catch(()=>{});
+  else{if(document.fullscreenElement)document.exitFullscreen();$('add').classList.remove('overlay')}
+};
+$('addToggle').onclick=()=>{
+  const a=$('add');
+  if(document.body.classList.contains('apresentar')){
+    a.classList.toggle('overlay');
+    if(a.classList.contains('overlay'))$('musica').focus();
+  }else{
+    a.scrollIntoView({behavior:'smooth',block:'center'});
+    $('nome').focus();
+  }
+};
+$('entrarDono').onclick=()=>{
+  const p=$('pin').value.trim();
+  if(!p){aviso('Digite a senha.');return}
+  if(!rtdb){aviso('Sem banco configurado.');return}
+  aviso('Conferindo a senha...');
+  const n=novoId(),rr=ref('respostasDono/'+eu);
+  let t=0;
+  const parar=()=>{rr.off('value',ao);clearTimeout(t);rr.remove()};
+  const ao=snap=>{
+    const r=snap.val();if(!r||r.n!==n)return;
+    parar();aviso(r.msg||'');$('souDono').open=false;
+  };
+  rr.on('value',ao);
+  t=setTimeout(()=>{parar();aviso('A TV não respondeu. Confira se o site está aberto no computador da TV.')},8000);
+  ref('pedidosDono/'+eu).set({n,pin:p,de:eu}).catch(e=>{parar();aviso('Não deu certo: '+e.message)});
+};
+$('salvar').onclick=()=>{
+  const novaChave=$('chave').value.trim();
+  const novoBanco=($('banco').value.trim()||BANCO_PADRAO).replace(/\/+$/,'');
+  gravar('k-chave',novaChave);gravar('k-banco',novoBanco===BANCO_PADRAO?'':novoBanco);
+  if(novoBanco!==banco){location.reload();return}
+  chave=novaChave;$('cfg').open=false;aviso('Ajustes salvos.');
+};
+$('chave').value=chave;$('banco').value=banco;
+$('cfg').open=!chave;
+qr();
+if(rtdb){ligarEstado();ligarPresenca();if(!cel){atenderBuscas();atenderDonos()}}else aviso('Não consegui conectar ao banco: '+banco);
+desenhar();
+</script>
+</body>
+</html>
